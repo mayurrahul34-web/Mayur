@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoHR Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom transitions for smooth UI */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Custom scrollbar for job list */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-900 text-white flex-col shadow-xl z-10 hidden md:flex flex-shrink-0">
+        <div class="p-6 flex items-center space-x-2 border-b border-slate-800">
+            <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <span class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">
+                EcoHR
+            </span>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-medium">Overview</span>
+            </button>
+            <button onclick="switchTab('analysis')" id="btn-analysis" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="font-medium">Job Analysis</span>
+            </button>
+            <button onclick="switchTab('wellbeing')" id="btn-wellbeing" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="heart" class="w-5 h-5"></i>
+                <span class="font-medium">Well-being Pulse</span>
+            </button>
+            <button onclick="switchTab('sustainability')" id="btn-sustainability" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+                <span class="font-medium">Sustainability Goals</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="bg-slate-800 rounded-xl p-4">
+                <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-bold text-white">RM</div>
+                    <div>
+                        <p class="text-sm font-medium">Rahul Mayur</p>
+                        <p class="text-xs text-slate-400">HR Manager</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 relative">
+        <!-- Mobile Header -->
+        <header class="flex justify-between items-center mb-8 md:hidden">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="leaf" class="text-emerald-600"></i>
+                <span class="font-bold text-lg">EcoHR</span>
+            </div>
+            <button class="p-2 bg-white rounded-lg shadow-sm">
+                <i data-lucide="settings" class="text-slate-600 w-5 h-5"></i>
+            </button>
+        </header>
+
+        <div class="max-w-7xl mx-auto h-full">
+
+            <!-- TAB 1: DASHBOARD OVERVIEW -->
+            <div id="tab-dashboard" class="tab-content active fade-in">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <!-- Carbon -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-xl bg-emerald-500 bg-opacity-10 text-emerald-500">
+                                <i data-lucide="leaf" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 bg-slate-100 rounded-full text-slate-600">Dynamic</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-slate-800 mb-1" id="stat-carbon">0.0 T</h3>
+                        <p class="text-sm text-slate-500 font-medium">Carbon Offset</p>
+                        <p class="text-xs text-slate-400 mt-2">Energy & Travel Savings</p>
+                    </div>
+                    <!-- Engagement -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-xl bg-rose-500 bg-opacity-10 text-rose-500">
+                                <i data-lucide="heart" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 bg-slate-100 rounded-full text-slate-600">Dynamic</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-slate-800 mb-1" id="stat-engagement">78%</h3>
+                        <p class="text-sm text-slate-500 font-medium">Avg Engagement</p>
+                        <p class="text-xs text-slate-400 mt-2">+12% from last Qtr</p>
+                    </div>
+                    <!-- Green Jobs -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-xl bg-violet-500 bg-opacity-10 text-violet-500">
+                                <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 bg-slate-100 rounded-full text-slate-600">Dynamic</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-slate-800 mb-1" id="stat-greenjobs">0</h3>
+                        <p class="text-sm text-slate-500 font-medium">Green Jobs Created</p>
+                        <p class="text-xs text-slate-400 mt-2">Redesigned Roles</p>
+                    </div>
+                    <!-- Absenteeism -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-xl bg-blue-500 bg-opacity-10 text-blue-500">
+                                <i data-lucide="activity" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 bg-slate-100 rounded-full text-slate-600">Dynamic</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-slate-800 mb-1" id="stat-absenteeism">2.4%</h3>
+                        <p class="text-sm text-slate-500 font-medium">Absenteeism Rate</p>
+                        <p class="text-xs text-slate-400 mt-2">Down from 4.1%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Job List -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-slate-800">Job Redesign Progress</h3>
+                        </div>
+                        <div id="job-list-container" class="space-y-4 max-h-96 overflow-y-auto pr-2 custom-scroll">
+                            <!-- Jobs injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Insight Card -->
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-6 text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+                        <h3 class="text-xl font-bold mb-2">Impact Insight</h3>
+                        <p class="text-emerald-100 text-sm mb-6">
+                            <strong>Key Metric:</strong> Pro-environmental behavior has increased by 40% in departments with flexible/hybrid roles due to reduced commute stress.
+                        </p>
+                        <div class="flex items-center space-x-2 bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                            <i data-lucide="zap" class="text-yellow-300 w-5 h-5"></i>
+                            <span class="text-sm font-medium">Energy Savings: High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: JOB ANALYSIS -->
+            <div id="tab-analysis" class="tab-content fade-in">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Job Analysis Engine</h2>
+                    <p class="text-slate-500">Analyze roles against Sustainability (Green HR) and Well-being metrics.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+                    <!-- Input Form -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="p-2 bg-slate-100 rounded-lg">
+                                <i data-lucide="settings" class="text-slate-600 w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-700">Detailed Role Specs</h3>
+                        </div>
+
+                        <div class="space-y-4 flex-1 overflow-y-auto max-h-[600px] custom-scroll pr-2">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Job Title</label>
+                                <input id="form-title" type="text" list="titles-list" placeholder="e.g. Senior Sales Manager" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <datalist id="titles-list">
+                                    <option value="Senior Marketing Manager"></option>
+                                    <option value="Supply Chain Analyst"></option>
+                                    <option value="Sales Director"></option>
+                                    <option value="Sustainability Officer"></option>
+                                    <option value="HR Business Partner"></option>
+                                    <option value="Logistics Coordinator"></option>
+                                    <option value="Data Scientist"></option>
+                                    <option value="Customer Success Lead"></option>
+                                    <option value="Factory Manager"></option>
+                                    <option value="Financial Analyst"></option>
+                                    <option value="Digital Marketer"></option>
+                                    <option value="Regional Sales Head"></option>
+                                    <option value="Recruiter"></option>
+                                    <option value="DevOps Engineer"></option>
+                                    <option value="Office Administrator"></option>
+                                    <option value="Field Technician"></option>
+                                    <option value="Product Manager"></option>
+                                    <option value="Accountant"></option>
+                                    <option value="Chief Green Officer"></option>
+                                    <option value="Sales Associate"></option>
+                                    <option value="Content Strategist"></option>
+                                    <option value="UX Designer"></option>
+                                    <option value="Compliance Officer"></option>
+                                    <option value="IT Support Specialist"></option>
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                                <select id="form-dept" class="w-full p-3 border border-slate-200 rounded-xl bg-white outline-none">
+                                    <option value="Sales">Sales</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Operations">Operations</option>
+                                    <option value="HR">HR</option>
+                                </select>
+                            </div>
+                            
+                            <div class="border-t border-slate-100 my-4 pt-4">
+                                <h4 class="text-sm font-bold text-slate-800 mb-3 uppercase tracking-wide">Work Environment</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Work Mode</label>
+                                        <select id="form-mode" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="On-site">On-site</option>
+                                            <option value="Hybrid">Hybrid</option>
+                                            <option value="Remote">Remote</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Travel</label>
+                                        <select id="form-travel" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="High">High (>40%)</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="Low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Base Location AQI</label>
+                                        <select id="form-aqi" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="Moderate">Moderate</option>
+                                            <option value="Unhealthy">Unhealthy (>150)</option>
+                                            <option value="Good">Good</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Screen Time</label>
+                                        <select id="form-screen" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="Medium">Medium</option>
+                                            <option value="High">High</option>
+                                            <option value="Low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Autonomy</label>
+                                        <select id="form-autonomy" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="Low">Low</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 mb-1">Schedule</label>
+                                        <select id="form-schedule" class="w-full p-2 border border-slate-200 rounded-lg bg-white outline-none text-sm">
+                                            <option value="Fixed">Fixed (9-6)</option>
+                                            <option value="Flexible">Flexible</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="runAnalysis()" id="btn-analyze" class="w-full mt-2 py-4 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center space-x-2 shadow-lg">
+                                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                <span>Generate Redesign</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Column -->
+                    <div id="result-container" class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl shadow-sm border border-emerald-100 p-6 flex flex-col opacity-50 transition-all duration-500">
+                        <!-- Initial State -->
+                        <div id="result-placeholder" class="h-full flex flex-col items-center justify-center text-center p-8">
+                            <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mb-4">
+                                <i data-lucide="search" class="text-emerald-400 w-8 h-8"></i>
+                            </div>
+                            <p class="font-medium text-emerald-800">Waiting for input...</p>
+                            <p class="text-sm text-emerald-600 mt-2">Fill the form on the left to analyze.</p>
+                        </div>
+
+                        <!-- Result Content (Hidden by default) -->
+                        <div id="result-content" class="hidden space-y-6">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <div class="p-2 bg-emerald-100 rounded-lg">
+                                    <i data-lucide="leaf" class="text-emerald-600 w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-emerald-900">Analysis Results</h3>
+                            </div>
+
+                            <div class="bg-white/60 backdrop-blur-sm p-4 rounded-xl border border-emerald-100">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-3 bg-white rounded-lg border border-emerald-50 shadow-sm">
+                                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Carbon Reduction</div>
+                                        <div class="text-xl font-bold text-emerald-600" id="res-carbon">-0.0 T<span class="text-xs font-normal text-slate-400">/yr</span></div>
+                                    </div>
+                                    <div class="p-3 bg-white rounded-lg border border-emerald-50 shadow-sm">
+                                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Projected Risk</div>
+                                        <div class="text-xl font-bold text-blue-600" id="res-risk">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3" id="res-recommendations">
+                                <!-- Recs injected here -->
+                            </div>
+
+                            <div class="p-4 bg-emerald-100 rounded-xl border border-emerald-200">
+                                <h4 class="text-sm font-bold text-emerald-800 mb-2">Updated Spec Snippet</h4>
+                                <p class="text-xs text-emerald-700 italic" id="res-snippet">...</p>
+                            </div>
+
+                            <button onclick="approveJob()" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200">
+                                Approve & Add to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: WELLBEING -->
+            <div id="tab-wellbeing" class="tab-content fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Well-being Pulse Check</h2>
+                        <p class="text-slate-500">Real-time data based on current Job Designs.</p>
+                    </div>
+                    <div class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm font-medium border border-blue-100">
+                        Live Data
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 mb-6 flex items-center">
+                            <i data-lucide="trending-up" class="mr-2 text-blue-500 w-5 h-5"></i>
+                            Burnout Risk by Department
+                        </h3>
+                        <div class="space-y-5" id="dept-risks-container">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="activity" class="mr-2 text-indigo-500 w-5 h-5"></i>
+                            Key Health Metrics
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-indigo-50 rounded-xl">
+                                <div class="text-xs text-slate-500 font-bold uppercase mb-1">Absenteeism</div>
+                                <div class="text-2xl font-bold text-slate-800" id="wb-absenteeism">0%</div>
+                                <div class="text-xs text-slate-500 mt-1">Industry Avg: 4.5%</div>
+                            </div>
+                            <div class="p-4 bg-amber-50 rounded-xl">
+                                <div class="text-xs text-slate-500 font-bold uppercase mb-1">Autonomy</div>
+                                <div class="text-2xl font-bold text-slate-800" id="wb-autonomy">0/100</div>
+                                <div class="text-xs text-slate-500 mt-1">Skill Utilization</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SUSTAINABILITY -->
+            <div id="tab-sustainability" class="tab-content fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Sustainability Goals (SDGs)</h2>
+                        <p class="text-slate-500">Track and manage your organization's Net Zero journey.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="md:col-span-2 bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center space-x-2 mb-2 text-emerald-400">
+                                <i data-lucide="target" class="w-5 h-5"></i>
+                                <span class="font-bold tracking-wide text-sm uppercase">Primary Objective</span>
+                            </div>
+                            <h3 class="text-3xl font-bold mb-6">Annual Carbon Reduction</h3>
+                            
+                            <div class="mb-2 flex justify-between items-end">
+                                <span class="text-4xl font-bold"><span id="sust-actual">0</span> <span class="text-lg font-normal text-slate-400">/ 25 Tons</span></span>
+                                <span class="text-emerald-400 font-bold" id="sust-percent">0%</span>
+                            </div>
+                            
+                            <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden mb-6">
+                                <div id="sust-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-center">
+                        <h4 class="font-bold text-slate-800 mb-4">ESG Reporting</h4>
+                        <p class="text-sm text-slate-500 mb-6">Generate official report for stakeholders.</p>
+                        <button onclick="downloadReport()" class="w-full py-2 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 font-medium flex items-center justify-center space-x-2 transition-colors">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Report</span>
+                        </button>
+                    </div>
+                </div>
+
+                <h3 class="font-bold text-slate-800 mb-4">Resource Tracker</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i data-lucide="zap" class="text-amber-500 w-4 h-4"></i>
+                            <span class="font-bold text-slate-700 text-sm">Energy</span>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-800">845 kWh</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i data-lucide="trash-2" class="text-slate-500 w-4 h-4"></i>
+                            <span class="font-bold text-slate-700 text-sm">Waste</span>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-800">85%</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i data-lucide="bus" class="text-blue-500 w-4 h-4"></i>
+                            <span class="font-bold text-slate-700 text-sm">Commute</span>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-800">42%</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i data-lucide="graduation-cap" class="text-purple-500 w-4 h-4"></i>
+                            <span class="font-bold text-slate-700 text-sm">Training</span>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-800">128</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // --- DATA STATE ---
+        let jobs = [
+            { id: 1, title: "Senior Marketing Manager", department: "Marketing", redesigned_score: 92, status: "Redesigned", carbon_reduction: 1.2, risk_level: 20 },
+            { id: 2, title: "Supply Chain Analyst", department: "Operations", redesigned_score: 60, status: "Pending", carbon_reduction: 0, risk_level: 65 },
+            { id: 3, title: "Sales Director", department: "Sales", redesigned_score: 30, status: "Pending", carbon_reduction: 0, risk_level: 85 },
+            { id: 4, title: "Sustainability Officer", department: "Operations", redesigned_score: 95, status: "Redesigned", carbon_reduction: 2.0, risk_level: 15 },
+            { id: 5, title: "HR Business Partner", department: "HR", redesigned_score: 88, status: "Redesigned", carbon_reduction: 1.5, risk_level: 25 },
+            { id: 6, title: "Logistics Coordinator", department: "Operations", redesigned_score: 40, status: "Pending", carbon_reduction: 0, risk_level: 70 },
+            { id: 7, title: "Data Scientist", department: "Engineering", redesigned_score: 90, status: "Redesigned", carbon_reduction: 1.8, risk_level: 18 },
+            { id: 8, title: "Customer Success Lead", department: "Sales", redesigned_score: 85, status: "Redesigned", carbon_reduction: 1.1, risk_level: 30 },
+            { id: 9, title: "Factory Manager", department: "Operations", redesigned_score: 35, status: "Pending", carbon_reduction: 0, risk_level: 60 },
+            { id: 10, title: "Financial Analyst", department: "Finance", redesigned_score: 50, status: "Pending", carbon_reduction: 0, risk_level: 55 },
+            { id: 11, title: "Digital Marketer", department: "Marketing", redesigned_score: 94, status: "Redesigned", carbon_reduction: 1.9, risk_level: 22 },
+            { id: 12, title: "Regional Sales Head", department: "Sales", redesigned_score: 25, status: "Pending", carbon_reduction: 0, risk_level: 90 },
+            { id: 13, title: "Recruiter", department: "HR", redesigned_score: 82, status: "Redesigned", carbon_reduction: 0.8, risk_level: 35 },
+            { id: 14, title: "DevOps Engineer", department: "Engineering", redesigned_score: 92, status: "Redesigned", carbon_reduction: 1.6, risk_level: 15 },
+            { id: 15, title: "Office Administrator", department: "HR", redesigned_score: 45, status: "Pending", carbon_reduction: 0, risk_level: 50 },
+            { id: 16, title: "Field Technician", department: "Operations", redesigned_score: 30, status: "Pending", carbon_reduction: 0, risk_level: 75 },
+            { id: 17, title: "Product Manager", department: "Engineering", redesigned_score: 89, status: "Redesigned", carbon_reduction: 1.0, risk_level: 28 },
+            { id: 18, title: "Accountant", department: "Finance", redesigned_score: 48, status: "Pending", carbon_reduction: 0, risk_level: 52 },
+            { id: 19, title: "Chief Green Officer", department: "Operations", redesigned_score: 98, status: "Redesigned", carbon_reduction: 2.5, risk_level: 12 },
+            { id: 20, title: "Sales Associate", department: "Sales", redesigned_score: 35, status: "Pending", carbon_reduction: 0, risk_level: 78 }
+        ];
+
+        let currentAnalysis = null;
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderDashboard();
+        });
+
+        // --- NAVIGATION ---
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Show selected
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            // Update Sidebar Style
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white";
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
+            
+            // Re-render data if needed
+            if(tabId === 'dashboard') renderDashboard();
+            if(tabId === 'wellbeing') renderWellbeing();
+            if(tabId === 'sustainability') renderSustainability();
+            
+            // Refresh icons after tab switch (important for Lucide)
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function renderDashboard() {
+            const totalCarbon = jobs.reduce((acc, j) => acc + (j.carbon_reduction || 0), 0);
+            const redesignedCount = jobs.filter(j => j.status === 'Redesigned').length;
+            const engagement = Math.round(78 + (redesignedCount * 1.5));
+            const absenteeism = (jobs.filter(j => j.risk_level > 70).length * 0.5 + 1.5).toFixed(1);
+
+            document.getElementById('stat-carbon').innerText = `${totalCarbon.toFixed(1)} T`;
+            document.getElementById('stat-greenjobs').innerText = redesignedCount;
+            document.getElementById('stat-engagement').innerText = `${engagement}%`;
+            document.getElementById('stat-absenteeism').innerText = `${absenteeism}%`;
+
+            // List
+            const listContainer = document.getElementById('job-list-container');
+            listContainer.innerHTML = '';
+            
+            jobs.forEach(job => {
+                const isRedesigned = job.status === 'Redesigned';
+                const iconColor = isRedesigned ? 'text-emerald-600 bg-emerald-100' : 'text-amber-600 bg-amber-100';
+                const iconName = isRedesigned ? 'check-circle-2' : 'alert-circle';
+                const barColor = job.redesigned_score > 80 ? 'bg-emerald-500' : 'bg-amber-500';
+
+                const html = `
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center ${iconColor}">
+                            <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 text-sm md:text-base">${job.title}</h4>
+                            <p class="text-xs md:text-sm text-slate-500">${job.department} • ${job.status}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs md:text-sm font-medium text-slate-600">Sust. Score</div>
+                        <div class="flex items-center space-x-2 justify-end">
+                            <div class="w-16 md:w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full ${barColor}" style="width: ${job.redesigned_score}%"></div>
+                            </div>
+                            <span class="text-xs md:text-sm font-bold">${job.redesigned_score}%</span>
+                        </div>
+                    </div>
+                </div>`;
+                listContainer.insertAdjacentHTML('beforeend', html);
+            });
+            lucide.createIcons();
+        }
+
+        // --- ANALYSIS LOGIC ---
+        function runAnalysis() {
+            const title = document.getElementById('form-title').value;
+            if(!title) { alert("Please enter a job title"); return; }
+
+            const btn = document.getElementById('btn-analyze');
+            btn.innerHTML = `<div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div><span>Analyzing...</span>`;
+            
+            // Gather inputs
+            const travel = document.getElementById('form-travel').value;
+            const mode = document.getElementById('form-mode').value;
+            const aqi = document.getElementById('form-aqi').value;
+            const screen = document.getElementById('form-screen').value;
+            const autonomy = document.getElementById('form-autonomy').value;
+            const dept = document.getElementById('form-dept').value;
+
+            setTimeout(() => {
+                // Calculation Logic (Simplified from React)
+                let carbon = 0;
+                let risk = 75;
+                let recs = [];
+
+                if(travel === 'High') { carbon += 1.5; risk -= 20; recs.push({t: "Virtual-First Meetings", d: "Replace 80% domestic travel with VR."}); }
+                if(mode === 'On-site') { 
+                    if(aqi === 'Unhealthy') { recs.push({t: "AQI Protocol", d: "Mandatory WFH on poor air days."}); risk -=10; }
+                    carbon += 1.0; risk -= 15; recs.push({t: "Hybrid Transition", d: "Move to 3 days remote."}); 
+                }
+                if(screen === 'High') { risk -= 5; recs.push({t: "Digital Detox", d: "Mandatory non-screen breaks."}); }
+                if(autonomy === 'Low') { risk -= 10; recs.push({t: "Increase Autonomy", d: "Decentralize decision making."}); }
+
+                risk = Math.max(10, Math.min(90, risk));
+                
+                // Store result
+                currentAnalysis = {
+                    title: title,
+                    department: dept,
+                    carbon_reduction: carbon,
+                    risk_level: risk,
+                    redesigned_score: 92,
+                    status: "Redesigned"
+                };
+
+                // Update UI
+                document.getElementById('res-carbon').innerHTML = `-${carbon.toFixed(1)} T<span class="text-xs font-normal text-slate-400">/yr</span>`;
+                document.getElementById('res-risk').innerText = `${risk}% (Low)`;
+                document.getElementById('res-snippet').innerText = `Role requires ${screen === 'High' ? 'remote collaboration' : 'communication'} efficiency. Candidates must adapt to ${travel === 'High' ? 'virtual-first' : 'hybrid'} workflows...`;
+
+                const recsContainer = document.getElementById('res-recommendations');
+                recsContainer.innerHTML = '';
+                if(recs.length === 0) recsContainer.innerHTML = '<p class="text-sm text-slate-500 italic">Already optimized!</p>';
+                recs.forEach(r => {
+                    recsContainer.insertAdjacentHTML('beforeend', `
+                        <div class="flex items-start space-x-3 p-3 bg-white rounded-xl border border-emerald-100">
+                            <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5 mt-1"></i>
+                            <div>
+                                <h5 class="font-semibold text-slate-800 text-sm">${r.t}</h5>
+                                <p class="text-xs text-slate-500">${r.d}</p>
+                            </div>
+                        </div>
+                    `);
+                });
+
+                // Transitions
+                document.getElementById('result-container').classList.remove('opacity-50');
+                document.getElementById('result-container').classList.add('opacity-100');
+                document.getElementById('result-placeholder').classList.add('hidden');
+                document.getElementById('result-content').classList.remove('hidden');
+
+                // Reset button
+                btn.innerHTML = `<i data-lucide="brain-circuit" class="w-5 h-5"></i><span>Generate Redesign</span>`;
+                lucide.createIcons();
+
+            }, 1000);
+        }
+
+        function approveJob() {
+            if(!currentAnalysis) return;
+            jobs.unshift({ ...currentAnalysis, id: Date.now() });
+            
+            // Reset UI
+            document.getElementById('form-title').value = '';
+            document.getElementById('result-container').classList.add('opacity-50');
+            document.getElementById('result-placeholder').classList.remove('hidden');
+            document.getElementById('result-content').classList.add('hidden');
+            
+            alert("Job Redesigned & Added to Overview!");
+            lucide.createIcons();
+        }
+
+        // --- WELLBEING LOGIC ---
+        function renderWellbeing() {
+            // Group by dept
+            const depts = {};
+            jobs.forEach(j => {
+                if(!depts[j.department]) depts[j.department] = {total: 0, count: 0};
+                depts[j.department].total += j.risk_level;
+                depts[j.department].count++;
+            });
+
+            const container = document.getElementById('dept-risks-container');
+            container.innerHTML = '';
+
+            Object.keys(depts).forEach(dept => {
+                const risk = Math.round(depts[dept].total / depts[dept].count);
+                let color = risk > 70 ? 'bg-red-500' : (risk > 40 ? 'bg-amber-500' : 'bg-emerald-500');
+                
+                container.insertAdjacentHTML('beforeend', `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium text-slate-700">${dept}</span>
+                            <span class="text-slate-500">${risk}% Risk</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-1000 ${color}" style="width: ${risk}%"></div>
+                        </div>
+                    </div>
+                `);
+            });
+
+            // Metrics
+            const redesignedCount = jobs.filter(j => j.status === 'Redesigned').length;
+            document.getElementById('wb-autonomy').innerText = `${40 + (redesignedCount * 8)}/100`;
+            document.getElementById('wb-absenteeism').innerText = `${(jobs.filter(j => j.risk_level > 70).length * 0.5 + 1.5).toFixed(1)}%`;
+        }
+
+        // --- SUSTAINABILITY LOGIC ---
+        function renderSustainability() {
+            const totalCarbon = jobs.reduce((acc, j) => acc + (j.carbon_reduction || 0), 0);
+            const target = 25;
+            const percent = Math.min(100, Math.round((totalCarbon / target) * 100));
+
+            document.getElementById('sust-actual').innerText = totalCarbon.toFixed(1);
+            document.getElementById('sust-percent').innerText = `${percent}%`;
+            document.getElementById('sust-bar').style.width = `${percent}%`;
+        }
+
+        function downloadReport() {
+            const totalCarbon = jobs.reduce((acc, j) => acc + (j.carbon_reduction || 0), 0);
+            const text = `ECOHR REPORT\nDate: ${new Date().toLocaleDateString()}\n\nTotal Carbon Saved: ${totalCarbon.toFixed(2)} Tons\nRedesigned Jobs: ${jobs.filter(j => j.status === 'Redesigned').length}\n\nGenerated by EcoHR Dashboard.`;
+            
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+            element.setAttribute('download', 'EcoHR_Report.txt');
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+    </script>
+</body>
+</html>
